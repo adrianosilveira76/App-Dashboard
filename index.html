@@ -143,37 +143,24 @@ function salvarNovo(){ var d={ codigo:document.getElementById('novoCodigo').valu
 // CARREGAMENTO GITHUB
 async function carregarDadosGitHub(){
   const debugEl = document.getElementById('debug');
-  if(GAS_URL.includes('SUA_URL_AQUI')){
-    // MODO DEMO COM DADOS MOCKADOS PARA PREVIEW
-    payload = {
-      dados: [{_linha:2,'Carimbo de data/hora':'11/12/2026 09:00:00','Cliente':'Cliente Demo','Produto':'Óleo Essencial Lavanda','Quantidade':2,'Valor':89.9,'Desconto':0,'Forma de Pagamento':'PIX','Vendedor(a)':'Ana','Situação':'Pago'}],
-      metricas:{totalMes:179.8,qtdMes:1,totalFiado:0},
-      produtos:[{codigo:'001',nome:'Óleo Essencial Lavanda',categoria:'Óleo Essencial',valor:89.9,custo:45},{codigo:'002',nome:'Sabonete Artesanal',categoria:'Sabonetes',valor:25,custo:10}],
-      estoque:[{codigo:'001',nome:'Óleo Essencial Lavanda',qtd:12},{codigo:'002',nome:'Sabonete Artesanal',qtd:8}],
-      categorias:[{categoria:'Sabonetes',preco:25,custo:10},{categoria:'Óleo Essencial',preco:0,custo:0}],
-      links:{planilhaUrl:'#',execUrl:GAS_URL,debug:'MODO DEMO - Substitua GAS_URL pela URL real do seu Apps Script'}
-    };
-    init();
-    return;
-  }
   try{
-    debugEl.innerText='Carregando dados...';
-    const res = await fetch(GAS_URL);
+    debugEl.innerText='Carregando dados reais...';
+    const res = await fetch('https://script.google.com/macros/s/AKYfcbxwD0RiU3Zy2QXEWzWvbW2V2W_G-2FdIhSX2PHQp1irDHdsx9MzkG9d38bJiUiFjiyt/exec?action=api');
     const data = await res.json();
     payload = data;
     init();
   }catch(e){
-    debugEl.innerText='Erro ao carregar: '+e.message+' - Verifique GAS_URL';
+    debugEl.innerText='Erro ao carregar: '+e.message+' - Verifique se o Apps Script foi implantado como Qualquer pessoa';
     console.error(e);
   }
 }
-
-// Inicializa
 if(window.google && window.google.script){
-  // Dentro do Google Apps Script - usa payload injetado
   try{ payload = JSON.parse('<?= typeof dadosJson !== "undefined" ? dadosJson : "null" ?>'); }catch(e){}
-  if(payload) init(); else carregarDadosGitHub();
+  if(payload && payload.dados) init(); else carregarDadosGitHub();
 } else {
+  carregarDadosGitHub();
+}
+ else {
   // GitHub Pages
   carregarDadosGitHub();
 }
