@@ -104,7 +104,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent)!important;box-s
 
 <script>
 // CONFIG - TROQUE PELA SUA URL DO APPS SCRIPT
-const GAS_URL = 'https://script.google.com/macros/s/AKYfcbxwD0RiU3Zy2QXEWzWvbW2V2W_G-2FdIhSX2PHQp1irDHdsx9MzkG9d38bJiUiFjiyt/exec';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwdCluf7pCncoJLK51l3rxa8OaiSLcFAl97n7vkAPW6reNYH5NjyIjE6FQL-Vj2bh80/exec';
 var payload = null;
 
 function fmt(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
@@ -145,7 +145,7 @@ async function carregarDadosGitHub(){
   const debugEl = document.getElementById('debug');
   try{
     debugEl.innerText='Carregando dados reais...';
-    const res = await fetch('https://script.google.com/macros/s/AKYfcbxwD0RiU3Zy2QXEWzWvbW2V2W_G-2FdIhSX2PHQp1irDHdsx9MzkG9d38bJiUiFjiyt/exec?action=api');
+    const res = await fetch('https://script.google.com/macros/s/AKfycbwdCluf7pCncoJLK51l3rxa8OaiSLcFAl97n7vkAPW6reNYH5NjyIjE6FQL-Vj2bh80/exec?action=api');
     const data = await res.json();
     payload = data;
     init();
