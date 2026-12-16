@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portal do Vendedor</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portal do Vendedor</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f2937">
 <style>
 body{font-family:Inter,Arial,sans-serif;margin:0;background:#f1f5f9;color:#1e293b}
 .header{background:#1f2937;color:#fff;text-align:center;padding:14px;font-weight:600;font-size:18px;letter-spacing:.3px}
@@ -61,7 +61,12 @@ td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:center;vertical-al
 </div>
 <div id="toast"></div>
 <script>
-var payload = JSON.parse('<?!= dadosJson ?>');
+var payload = null;
+var API_URL = 'https://script.google.com/macros/s/AKfycbx5S-8YLzFARfOwzITIGKhZmV6mYd0TDb_gS6yUmNhuO24WDuq_c6dX_60DjKIHHZDK/exec';
+function carregarDadosVend(){ var s=document.createElement('script'); s.src=API_URL+'?api=jsonp&callback=receberDadosVend&_='+Date.now(); document.head.appendChild(s); }
+function receberDadosVend(d){ payload=d; init(); }
+if(typeof google === 'undefined'){ window.google = { script: { run: { withSuccessHandler:function(){ return this; }, withFailureHandler:function(){ return this; }, registrarVendaVendedor:function(){ alert('Para vender, abra o link do Apps Script.'); } } } }; }
+
 var carrinho = [];
 function fmt(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
 function parseValorBR(str){ var s=String(str||'').replace(/[^0-9,\.\-]/g,'').trim(); if(!s) return 0; if(s.indexOf(',')!==-1){ s=s.replace(/\./g,'').replace(',','.'); } return Number(s)||0; }
@@ -194,5 +199,5 @@ function finalizarVenda(){
     if(btn){ btn.disabled=false; btn.innerText='✅ Finalizar Venda'; }
   }).registrarVendaVendedor(obj);
 }
-init();
+carregarDadosVend();
 </script></body></html>
