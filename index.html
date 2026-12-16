@@ -126,23 +126,19 @@ input:focus,select:focus{outline:none;border-color:#334155!important}
 
 <script>
 var payload = null;
-// Usa o link que já funcionava (salvo no navegador). Se não houver, usa o fixo abaixo.
-var API_URL = (localStorage.getItem('API_URL') || 'https://script.google.com/macros/s/AKfycbx5S-8YLzFARfOwzITIGKhZmV6mYd0TDb_gS6yUmNhuO24WDuq_c6dX_60DjKIHHZDK/exec').trim();
-// Permite trocar o link pela URL: ?api=https://script.google.com/macros/s/XXX/exec
-try{ var p=new URLSearchParams(location.search); var a=p.get('api'); if(a && a.indexOf('script.google.com')>-1){ localStorage.setItem('API_URL', a); API_URL=a; } }catch(e){}
-function alterarLink(){ var v=prompt('Cole o link /exec do Apps Script:', API_URL); if(v && v.indexOf('script.google.com')>-1){ localStorage.setItem('API_URL', v.trim()); location.reload(); } }
-function carregarDados(){ document.getElementById('apiDebug').textContent='API: '+API_URL;
+var API_URL = 'https://script.google.com/macros/s/AKfycbx5S-8YLzFARfOwzlTIGKhZmV6mYd0TDb_gS6yUmNhuO24WDuq_c6dX_60DjKiHHZDk/exec';
+localStorage.setItem('API_URL', API_URL);
+function carregarDados(){
   document.getElementById('tbody').innerHTML='<tr><td colspan="11" style="padding:20px">Carregando vendas...</td></tr>';
   var s=document.createElement('script');
   s.src = API_URL + '?api=jsonp&callback=receberDados&_=' + Date.now();
-  s.onerror=function(){ document.getElementById('tbody').innerHTML='<tr><td colspan="11" style="padding:20px;color:#dc2626">Erro ao carregar. Link usado: '+API_URL+' — Confira se a implantação está como Qualquer pessoa. Clique em Alterar link no rodapé para colar o link /exec novo.</td></tr>'; };
+  s.onerror=function(){ document.getElementById('tbody').innerHTML='<tr><td colspan="11" style="padding:20px;color:#dc2626">Erro ao carregar. Confira se a implantação está como Qualquer pessoa.</td></tr>'; };
   document.head.appendChild(s);
 }
 function receberDados(d){ payload=d; try{ init(); }catch(e){ console.log(e); } }
 if(typeof google === 'undefined'){
   window.google = { script: { run: { withSuccessHandler:function(){ return this; }, withFailureHandler:function(){ return this; }, atualizarSituacao:function(){ alert('Para editar, abra o link do Apps Script.'); }, adicionarEstoque:function(){ alert('Para editar, abra o link do Apps Script.'); }, adicionarNovoProduto:function(){ alert('Para editar, abra o link do Apps Script.'); }, salvarCategoria:function(){ alert('Para editar, abra o link do Apps Script.'); }, atualizarProdutoIndividual:function(){ alert('Para editar, abra o link do Apps Script.'); } } } };
 }
-
 
 function fmt(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
 function isOleoCat(cat){ var c=String(cat||'').toLowerCase().trim(); return c==='oleo essencial' || c==='óleo essencial'; }
@@ -681,4 +677,4 @@ function salvarNovo(){
   google.script.run.withSuccessHandler(function(){ location.reload(); }).withFailureHandler(function(e){ alert('Erro: '+e.message); }).adicionarNovoProduto(d); 
 }
 carregarDados();
-</script><div style="text-align:center;padding:8px;font-size:11px;color:#94a3b8"><a href="javascript:alterarLink()" style="color:#94a3b8">Alterar link /exec</a> • <span id="apiDebug" style="color:#94a3b8"></span></div></body></html>
+</script></body></html>
