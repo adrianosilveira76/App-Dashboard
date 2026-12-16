@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f2937"><link rel="apple-touch-icon" href="icon-192.png">
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f2937">
 <style>
 body{font-family:Inter,Arial,sans-serif;margin:0;background:#f1f5f9;color:#1e293b}.header{background:#1f2937;color:#fff;text-align:center;padding:14px;font-weight:600;font-size:18px;letter-spacing:.3px}
 .wrap{max-width:1400px;margin:12px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e2e8f0}
@@ -23,16 +23,6 @@ input:focus,select:focus{outline:none;border-color:#334155!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head><body>
-<div id="apiBar" style="max-width:1400px;margin:12px auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<span style="font-size:13px;font-weight:700;color:#1f2937">🔗 Link /exec do Apps Script:</span>
-<input id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:260px;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px">
-<button onclick="salvarAPI()" style="padding:9px 16px;border-radius:8px;border:1px solid #334155;background:#334155;color:#fff;cursor:pointer;font-weight:600">Salvar link</button>
-<button onclick="limparAPI()" style="padding:9px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer">Limpar</button>
-<a href="vendedor.html" style="padding:9px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;text-decoration:none;font-weight:600;font-size:13px">Portal do Vendedor</a>
-</div>
-<div id="apiStatus" style="font-size:12px;color:#64748b;margin-top:8px">Cole o link /exec acima para carregar as vendas.</div>
-</div>
 <div class="wrap">
 <div class="header">DASHBOARD DE VENDAS</div>
 <div class="btns">
@@ -136,41 +126,19 @@ input:focus,select:focus{outline:none;border-color:#334155!important}
 
 <script>
 var payload = null;
-var API_URL = (localStorage.getItem('API_URL') || '').trim();
-function setStatus(msg, isErro){ var el=document.getElementById('apiStatus'); if(el){ el.textContent=msg; el.style.color = isErro ? '#dc2626' : '#64748b'; } }
+var API_URL = 'https://script.google.com/macros/s/AKfycbx5S-8YLzFARfOwzITIGKhZmV6mYd0TDb_gS6yUmNhuO24WDuq_c6dX_60DjKIHHZDK/exec';
 function carregarDados(){
-  if(!API_URL || API_URL.indexOf('COLE_AQUI')>-1 || API_URL.indexOf('script.google.com')===-1){
-    setStatus('⚠️ Cole o link /exec do Apps Script no campo acima e clique em Salvar link.', true);
-    document.getElementById('tbody').innerHTML='<tr><td colspan="11" style="padding:20px">Cole o link /exec do Apps Script acima para carregar as vendas.</td></tr>';
-    return;
-  }
-  setStatus('Carregando vendas de: ' + API_URL);
   document.getElementById('tbody').innerHTML='<tr><td colspan="11" style="padding:20px">Carregando vendas...</td></tr>';
   var s=document.createElement('script');
-  s.src = API_URL + (API_URL.indexOf('?')>-1 ? '&' : '?') + 'api=jsonp&callback=receberDados&_=' + Date.now();
-  s.onerror=function(){ setStatus('❌ Não consegui carregar. Confira: 1) Codigo.gs tem o doGet com api=jsonp 2) Nova implantação como Qualquer pessoa 3) Link /exec correto.', true); };
-  // timeout
-  setTimeout(function(){ if(!payload) setStatus('Ainda carregando... se demorar, confira se a implantação está como Qualquer pessoa (Anyone).', true); }, 8000);
+  s.src = API_URL + '?api=jsonp&callback=receberDados&_=' + Date.now();
+  s.onerror=function(){ document.getElementById('tbody').innerHTML='<tr><td colspan="11" style="padding:20px;color:#dc2626">Erro ao carregar. Confira se a implantação está como Qualquer pessoa.</td></tr>'; };
   document.head.appendChild(s);
 }
-function receberDados(d){
-  if(!d || !d.dados){ setStatus('❌ Apps Script respondeu, mas sem dados. Veja o debug no rodapé.', true); return; }
-  payload = d;
-  setStatus('✅ Conectado - ' + d.dados.length + ' linhas carregadas.');
-  try{ init(); }catch(e){ setStatus('Erro ao renderizar: '+e.message, true); }
-}
-function salvarAPI(){
-  var v=document.getElementById('apiUrlInput').value.trim();
-  if(!v || v.indexOf('script.google.com')===-1){ alert('Cole o link /exec completo do Apps Script. Ex: https://script.google.com/macros/s/XXXX/exec'); return; }
-  localStorage.setItem('API_URL', v);
-  API_URL=v;
-  carregarDados();
-}
-function limparAPI(){ localStorage.removeItem('API_URL'); location.reload(); }
-// Shim para o GitHub: google.script.run não existe fora do Apps Script
+function receberDados(d){ payload=d; try{ init(); }catch(e){ console.log(e); } }
 if(typeof google === 'undefined'){
-  window.google = { script: { run: { withSuccessHandler:function(){ return this; }, withFailureHandler:function(){ return this; }, atualizarSituacao:function(){ alert('Para editar, abra o link do Apps Script (/exec) ou use o dashboard original. No GitHub só a leitura está ativa.'); }, adicionarEstoque:function(){ alert('Para editar, abra o link do Apps Script.'); }, adicionarNovoProduto:function(){ alert('Para editar, abra o link do Apps Script.'); }, salvarCategoria:function(){ alert('Para editar, abra o link do Apps Script.'); }, atualizarProdutoIndividual:function(){ alert('Para editar, abra o link do Apps Script.'); } } } };
+  window.google = { script: { run: { withSuccessHandler:function(){ return this; }, withFailureHandler:function(){ return this; }, atualizarSituacao:function(){ alert('Para editar, abra o link do Apps Script.'); }, adicionarEstoque:function(){ alert('Para editar, abra o link do Apps Script.'); }, adicionarNovoProduto:function(){ alert('Para editar, abra o link do Apps Script.'); }, salvarCategoria:function(){ alert('Para editar, abra o link do Apps Script.'); }, atualizarProdutoIndividual:function(){ alert('Para editar, abra o link do Apps Script.'); } } } };
 }
+
 
 function fmt(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
 function isOleoCat(cat){ var c=String(cat||'').toLowerCase().trim(); return c==='oleo essencial' || c==='óleo essencial'; }
@@ -214,7 +182,7 @@ function getCustoReal(p){
 }
 function init(){
   document.getElementById('linkPlanilha').href = payload.links.planilhaUrl;
-  document.getElementById('linkVend').href = (API_URL || payload.links.execUrl || '') + '?page=vendedor';
+  document.getElementById('linkVend').href = API_URL + '?page=vendedor';
   document.getElementById('qtdVendas').innerText = payload.metricas.qtdMes;
   document.getElementById('totalMes').innerText = fmt(payload.metricas.totalMes);
   document.getElementById('comissao').innerText = fmt(payload.metricas.totalMes*0.25);
@@ -708,6 +676,5 @@ function salvarNovo(){
   if(!d.valorVenda){ alert('Informe o Valor de Venda do óleo'); return; }
   google.script.run.withSuccessHandler(function(){ location.reload(); }).withFailureHandler(function(e){ alert('Erro: '+e.message); }).adicionarNovoProduto(d); 
 }
-if(document.getElementById('apiUrlInput')) document.getElementById('apiUrlInput').value = API_URL;
 carregarDados();
 </script></body></html>
